@@ -1,0 +1,3317 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGI Biblioteca — Gestão e Análise de Tramitações</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & TEMAS (IDENTIDADE EDITORIAL SGI)
+       ========================================================================== */
+    :root {
+      --bg-app: #F6F5F1;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFEDE6;
+      --bg-hover: #F3F1EA;
+      --border-color: #E2DFD5;
+      --border-strong: #CCC7B8;
+
+      --text-primary: #1C1F26;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+
+      --brand-primary: #0F4C5C;
+      --brand-primary-hover: #0B3A47;
+      --brand-soft: rgba(15, 76, 92, 0.10);
+
+      --accent-emerald: #047857;
+      --accent-emerald-soft: rgba(4, 120, 87, 0.12);
+      --accent-amber: #B45309;
+      --accent-amber-soft: rgba(180, 83, 9, 0.12);
+      --accent-rose: #BE123C;
+      --accent-rose-soft: rgba(190, 18, 60, 0.12);
+      --accent-sky: #0369A1;
+      --accent-sky-soft: rgba(3, 105, 161, 0.12);
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.14);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --sidebar-width: 268px;
+      --topbar-height: 66px;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0F1419;
+      --bg-surface: #171E26;
+      --bg-subtle: #1F2833;
+      --bg-hover: #24303D;
+      --border-color: #2B3746;
+      --border-strong: #3C4C60;
+
+      --text-primary: #F1F5F9;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+
+      --brand-primary: #2DD4BF;
+      --brand-primary-hover: #14B8A6;
+      --brand-soft: rgba(45, 212, 191, 0.14);
+
+      --accent-emerald: #34D399;
+      --accent-emerald-soft: rgba(52, 211, 153, 0.15);
+      --accent-amber: #FBBF24;
+      --accent-amber-soft: rgba(251, 191, 36, 0.15);
+      --accent-rose: #FB7185;
+      --accent-rose-soft: rgba(251, 113, 133, 0.15);
+      --accent-sky: #38BDF8;
+      --accent-sky-soft: rgba(56, 189, 248, 0.15);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; }
+    .hidden { display: none !important; }
+
+    /* ==========================================================================
+       3. TELA DE LOGIN
+       ========================================================================== */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 12% 18%, var(--brand-soft), transparent 42%),
+        radial-gradient(circle at 88% 82%, var(--accent-amber-soft), transparent 40%),
+        var(--bg-app);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-md);
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    [data-theme="dark"] .brand-mark { color: #0F1419; }
+
+    .login-brand h1 {
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+    .login-brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      width: fit-content;
+    }
+    .mode-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+    }
+    .mode-pill.cloud .dot { background: var(--accent-emerald); }
+
+    .server-config-box {
+      border-top: 1px solid var(--border-color);
+      padding-top: 14px;
+    }
+    .server-toggle-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+    }
+    .server-toggle-btn:hover { color: var(--brand-primary); }
+    .server-panel {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Aviso discreto de senha padrão */
+    .default-pass-banner {
+      background: var(--accent-amber-soft);
+      border: 1px solid var(--accent-amber);
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.83rem;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       4. LAYOUT PRINCIPAL (SIDEBAR + TOPBAR + CONTEÚDO)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-header {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sidebar-header .brand-mark { width: 38px; height: 38px; }
+    .sidebar-title {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .sidebar-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 175px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 12px 10px 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.87rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s;
+      text-align: left;
+    }
+    .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .nav-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-btn.active {
+      background: var(--brand-soft);
+      color: var(--brand-primary);
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+    .nav-btn.active .nav-badge {
+      background: var(--brand-primary);
+      color: #FFFFFF;
+    }
+    [data-theme="dark"] .nav-btn.active .nav-badge { color: #0F1419; }
+
+    .sidebar-footer {
+      padding: 14px 14px 16px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .profile-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+    }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .avatar { color: #0F1419; }
+
+    .profile-info { min-width: 0; flex: 1; }
+    .profile-info strong {
+      display: block;
+      font-size: 0.84rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .profile-info span { font-size: 0.72rem; color: var(--text-muted); }
+
+    .main-wrapper {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: var(--topbar-height);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .mobile-menu-btn {
+      display: none;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+    .topbar-titles h2 {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-titles p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .role-switcher {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+    }
+    .role-switch-btn {
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+    .role-switch-btn.active {
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+    [data-theme="dark"] .role-switch-btn.active { color: #0F1419; }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+    }
+    .sync-pill.online .sync-dot { background: var(--accent-emerald); }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      display: grid;
+      place-items: center;
+      position: relative;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .icon-btn svg { width: 18px; height: 18px; }
+
+    .bell-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-rose);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .content-area {
+      padding: 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ==========================================================================
+       5. COMPONENTES DE UI (BOTÕES, FORMULÁRIOS, CARDS, BADGES)
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--brand-primary-hover); }
+    [data-theme="dark"] .btn-primary { color: #0F1419; }
+
+    .btn-secondary { background: var(--bg-surface); border-color: var(--border-color); color: var(--text-primary); }
+    .btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+
+    .btn-emerald { background: var(--accent-emerald); color: #FFFFFF; }
+    .btn-emerald:hover { filter: brightness(0.95); }
+
+    .btn-amber { background: var(--accent-amber); color: #FFFFFF; }
+    .btn-amber:hover { filter: brightness(0.95); }
+
+    .btn-danger { background: var(--accent-rose-soft); color: var(--accent-rose); border-color: transparent; }
+    .btn-danger:hover { background: var(--accent-rose); color: #FFFFFF; }
+
+    .btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+    .btn-xs { padding: 4px 9px; font-size: 0.73rem; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+    .form-textarea { resize: vertical; min-height: 82px; }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.73rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-emerald { background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+    .badge-amber { background: var(--accent-amber-soft); color: var(--accent-amber); }
+    .badge-rose { background: var(--accent-rose-soft); color: var(--accent-rose); }
+    .badge-sky { background: var(--accent-sky-soft); color: var(--accent-sky); }
+    .badge-neutral { background: var(--bg-subtle); color: var(--text-secondary); }
+
+    .color-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .panel-header h3 {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+    }
+
+    /* ==========================================================================
+       6. DASHBOARD, INSIGHTS & GRÁFICOS SVG
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 0.76rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-family: var(--font-serif); font-size: 1.9rem; font-weight: 700; margin: 4px 0; }
+    .kpi-sub { font-size: 0.76rem; color: var(--text-secondary); }
+
+    .insights-box {
+      background: var(--brand-soft);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--brand-primary);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .insights-box h4 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--brand-primary);
+      margin-bottom: 6px;
+    }
+    .insights-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .chart-wrap {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .chart-legend {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+    .legend-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .legend-left span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ==========================================================================
+       7. TABELA & FILTROS
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .filter-bar .form-input, .filter-bar .form-select {
+      width: auto;
+      min-width: 155px;
+      flex: 1;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      white-space: nowrap;
+    }
+    tbody tr:hover { background: var(--bg-hover); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* ==========================================================================
+       8. KANBAN DINÂMICO
+       ========================================================================== */
+    .kanban-board {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      align-items: flex-start;
+    }
+    .kanban-col {
+      min-width: 285px;
+      max-width: 310px;
+      flex: 1;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .kanban-col.drag-over {
+      border-color: var(--brand-primary);
+      background: var(--brand-soft);
+    }
+    .kanban-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border-color);
+    }
+    .kanban-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .kanban-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+    /* ==========================================================================
+       9. MINHA FILA (OPERADOR / HANDOFF)
+       ========================================================================== */
+    .queue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+    .queue-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .queue-card.overdue { border-left: 4px solid var(--accent-rose); }
+    .queue-card.warning { border-left: 4px solid var(--accent-amber); }
+    .queue-card.ok { border-left: 4px solid var(--accent-emerald); }
+
+    .progress-track {
+      height: 7px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--brand-primary);
+      transition: width 0.25s ease;
+    }
+
+    /* ==========================================================================
+       10. ESTRUTURAS & SUB-ABAS
+       ========================================================================== */
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .subtab-btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .subtab-btn.active { background: var(--brand-soft); color: var(--brand-primary); }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .config-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .config-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .config-card-header h3 { font-size: 0.96rem; font-family: var(--font-serif); }
+    .config-card-header p { font-size: 0.76rem; color: var(--text-muted); }
+
+    .struct-list { display: flex; flex-direction: column; gap: 8px; }
+    .struct-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 0.83rem;
+    }
+
+    /* ==========================================================================
+       11. POPOVER DE ALERTAS, DRAWER LATERAL, MODAIS & TOASTS
+       ========================================================================== */
+    .alerts-popover {
+      position: fixed;
+      top: 62px;
+      right: 20px;
+      width: 360px;
+      max-width: calc(100vw - 24px);
+      max-height: 480px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .alerts-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .alerts-list { overflow-y: auto; flex: 1; }
+    .alert-item {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background 0.12s;
+      font-size: 0.82rem;
+    }
+    .alert-item:hover { background: var(--bg-hover); }
+    .alert-item.unread { background: var(--brand-soft); }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 580px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 { font-family: var(--font-serif); font-size: 1.08rem; }
+    .modal-body { padding: 18px 20px; }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 70;
+    }
+    .drawer-overlay.open { display: flex; }
+    .drawer-panel {
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-left: 2px solid var(--border-color);
+      padding-left: 16px;
+      margin-left: 6px;
+    }
+    .timeline-item {
+      position: relative;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -23px;
+      top: 14px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--brand-primary);
+      border: 2px solid var(--bg-surface);
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 100;
+      max-width: 360px;
+    }
+    .toast {
+      padding: 11px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      font-size: 0.83rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      border-left: 4px solid var(--brand-primary);
+    }
+    .toast.error { border-left-color: var(--accent-rose); }
+    .toast.warning { border-left-color: var(--accent-amber); }
+    .toast.success { border-left-color: var(--accent-emerald); }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 35;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    .print-header { display: none; }
+
+    /* ==========================================================================
+       12. RESPONSIVIDADE & IMPRESSÃO
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-grid, .config-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrapper { margin-left: 0; }
+      .mobile-menu-btn { display: inline-flex; }
+      .topbar { padding: 0 14px; }
+      .content-area { padding: 16px; }
+      .sync-pill { display: none; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .sidebar, .topbar, .no-print, .toast-stack, .alerts-popover { display: none !important; }
+      .main-wrapper { margin-left: 0 !important; }
+      .print-header { display: block; margin-bottom: 16px; border-bottom: 2px solid #CBD5E1; padding-bottom: 10px; }
+      body { background: #FFFFFF; color: #000000; }
+      .panel-card, .kpi-card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       TELA DE LOGIN LIMPA (CONTA BOOTSTRAP + CONFIGURAÇÃO GOOGLE APPS SCRIPT)
+       ======================================================================== -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            <path d="M9 7h7M9 11h7M9 15h4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>SGI Biblioteca</h1>
+          <p>Gestão e Análise de Tramitações</p>
+        </div>
+      </div>
+
+      <div id="loginModePill" class="mode-pill">
+        <span class="dot"></span>
+        <span id="loginModeText">Modo Local (Offline)</span>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" style="display:flex; flex-direction:column; gap:13px;">
+        <div class="form-group">
+          <label for="loginUser">Usuário (Login)</label>
+          <input type="text" id="loginUser" class="form-input" required placeholder="ex: Michel" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Senha</label>
+          <input type="password" id="loginPassword" class="form-input" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%; padding:11px;">
+          Entrar no Sistema
+        </button>
+      </form>
+
+      <!-- Configuração expansível do Google Apps Script -->
+      <div class="server-config-box">
+        <button type="button" class="server-toggle-btn" onclick="toggleServerPanel()">
+          <span>⚙ Configurar Servidor (Google Apps Script)</span>
+          <span id="serverToggleArrow">▾</span>
+        </button>
+        <div id="serverPanel" class="server-panel hidden">
+          <div class="form-group">
+            <label for="gasUrlInput">URL da Web App (Apps Script)</label>
+            <input type="url" id="gasUrlInput" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveGasUrl()">Salvar &amp; Testar</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearGasUrl()">Usar Modo Local</button>
+          </div>
+          <p style="font-size:0.72rem; color:var(--text-muted);">
+            Quando configurado, todas as requisições trafegam via POST (<code>text/plain</code>) para sua API privada no Google Planilhas.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       APLICAÇÃO PRINCIPAL (SIDEBAR + TOPBAR + VIEWS)
+       ======================================================================== -->
+  <div id="appShell" class="app-shell hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div id="sidebarAppTitle" class="sidebar-title">SGI Biblioteca</div>
+          <div id="sidebarSectorShort" class="sidebar-sub">Setor de Gestão da Informação</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Grupo Operacional (Minha Fila) -->
+        <div id="navGroupOperador">
+          <div class="nav-section-label">Execução</div>
+          <button class="nav-btn" data-tab="minha-fila" onclick="switchTab('minha-fila')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Minha Fila
+            <span id="navBadgeMyQueue" class="nav-badge">0</span>
+          </button>
+        </div>
+
+        <!-- Grupo Administrativo -->
+        <div id="navGroupAdmin">
+          <div class="nav-section-label">Gestão SGI</div>
+          <button class="nav-btn" data-tab="dashboard" onclick="switchTab('dashboard')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Painel Analítico
+          </button>
+          <button class="nav-btn" data-tab="tramitacoes" onclick="switchTab('tramitacoes')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Tramitações
+            <span id="navBadgeTotal" class="nav-badge">0</span>
+          </button>
+          <button class="nav-btn" data-tab="kanban" onclick="switchTab('kanban')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="5" height="15" rx="1"/></svg>
+            Quadro Kanban
+          </button>
+          <button class="nav-btn" data-tab="usuarios" onclick="switchTab('usuarios')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Usuários
+            <span id="navBadgeUsers" class="nav-badge">1</span>
+          </button>
+          <button class="nav-btn" data-tab="config" onclick="switchTab('config')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Estruturas &amp; Categorias
+          </button>
+
+          <div class="nav-section-label">Exportação (Restrito)</div>
+          <div id="adminBackupActions" style="display:flex; flex-direction:column; gap:4px;">
+            <button class="nav-btn" onclick="exportCSV()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Exportar Excel (CSV)
+            </button>
+            <button class="nav-btn" onclick="window.print()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Imprimir Relatório
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="profile-card">
+          <div id="profileAvatar" class="avatar">MB</div>
+          <div class="profile-info">
+            <strong id="profileName">Michel Borges</strong>
+            <span id="profileRoleLabel">Administrador</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="handleLogout()">
+          Sair da Conta
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar(true)" aria-label="Abrir menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="topbar-titles">
+            <h2 id="pageTitle">Painel Analítico</h2>
+            <p id="pageSubtitle">Visão gerencial</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Alternador Modo Gestão <-> Minha Fila (visível para ADMIN) -->
+          <div id="roleSwitcher" class="role-switcher hidden">
+            <button id="switchAdminBtn" class="role-switch-btn active" onclick="setActiveViewMode('ADMIN')">Modo Gestão</button>
+            <button id="switchOpBtn" class="role-switch-btn" onclick="setActiveViewMode('PADRAO')">Minha Fila</button>
+          </div>
+
+          <div id="syncPill" class="sync-pill">
+            <span class="sync-dot"></span>
+            <span id="syncStatusText">Modo Local</span>
+          </div>
+
+          <button id="btnNewTramitacao" class="btn btn-primary btn-sm" onclick="openTramitacaoModal()">
+            + Nova Tramitação
+          </button>
+
+          <!-- Sino de Alertas -->
+          <button id="bellBtn" class="icon-btn" onclick="toggleAlertsPopover()" aria-label="Notificações">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="bellBadge" class="bell-badge hidden">0</span>
+          </button>
+
+          <!-- Alternar Tema -->
+          <button class="icon-btn" onclick="toggleTheme()" aria-label="Alternar tema claro/escuro">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- Banner de senha padrão inicial -->
+        <div id="defaultPassBanner" class="default-pass-banner hidden no-print">
+          <div>
+            <strong>Segurança SGI:</strong> Você está utilizando a senha inicial padrão (<code>12345678</code>). Recomendamos alterá-la agora para proteger sua conta administrativa.
+          </div>
+          <button class="btn btn-amber btn-sm" onclick="openUserModal(session.user.id)">Alterar Minha Senha</button>
+        </div>
+
+        <div class="print-header">
+          <h1 id="printTitle" style="font-family: var(--font-serif); font-size: 1.4rem;"></h1>
+          <p id="printMeta" style="font-size: 0.84rem; color: #475569;"></p>
+        </div>
+
+        <!-- ==================================================================
+             GUIA OPERADOR / MINHA FILA
+             ================================================================== -->
+        <section id="view-minha-fila" class="view-section">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h3>Demandas Atribuídas a Você</h3>
+                <p style="font-size:0.8rem; color:var(--text-muted);">Registre o resultado da etapa concluída ou sinalize impedimentos para alertar a gestão do SGI.</p>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="showCompletedQueue" onchange="renderMyQueue()" />
+                <span>Mostrar concluídas</span>
+              </label>
+            </div>
+            <div id="myQueueGrid" class="queue-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             GUIA ADMIN 1: PAINEL ANALÍTICO
+             ================================================================== -->
+        <section id="view-dashboard" class="view-section">
+          <div id="kpiGrid" class="kpi-grid"></div>
+
+          <div class="insights-box">
+            <h4>Insights Inteligentes do SGI</h4>
+            <ul id="smartInsightsList" class="insights-list"></ul>
+          </div>
+
+          <div class="charts-grid">
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="panel-header">
+                <h3>Distribuição por Etapa</h3>
+              </div>
+              <div id="stageChartWrap" class="chart-wrap"></div>
+            </div>
+
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="panel-header">
+                <h3>Volume por Tipo de Serviço</h3>
+              </div>
+              <div id="serviceChartWrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             GUIA ADMIN 2: TRAMITAÇÕES (TABELA)
+             ================================================================== -->
+        <section id="view-tramitacoes" class="view-section">
+          <div class="panel-card">
+            <div class="filter-bar no-print">
+              <input type="search" id="filterSearch" class="form-input" placeholder="Buscar por protocolo, assunto ou solicitante..." oninput="renderTramitacoesTable()" />
+              <select id="filterStage" class="form-select" onchange="renderTramitacoesTable()"></select>
+              <select id="filterService" class="form-select" onchange="renderTramitacoesTable()"></select>
+              <select id="filterAssignee" class="form-select" onchange="renderTramitacoesTable()"></select>
+              <select id="filterPriority" class="form-select" onchange="renderTramitacoesTable()"></select>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Protocolo</th>
+                    <th>Assunto &amp; Serviço</th>
+                    <th>Responsável</th>
+                    <th>Etapa</th>
+                    <th>Prioridade</th>
+                    <th>Prazo / SLA</th>
+                    <th class="no-print">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tramitacoesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             GUIA ADMIN 3: QUADRO KANBAN
+             ================================================================== -->
+        <section id="view-kanban" class="view-section">
+          <div class="panel-header no-print">
+            <div>
+              <h3>Fluxo Visual por Etapas</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted);">Arraste os cartões entre colunas para atualizar a etapa e registrar automaticamente no histórico.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="openStructModal('stage')">+ Nova Etapa no Kanban</button>
+          </div>
+          <div id="kanbanBoard" class="kanban-board"></div>
+        </section>
+
+        <!-- ==================================================================
+             GUIA ADMIN 4: USUÁRIOS & PERMISSÕES (DEDICADA)
+             ================================================================== -->
+        <section id="view-usuarios" class="view-section">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h3>Gestão de Usuários &amp; Permissões</h3>
+                <p style="font-size:0.79rem; color:var(--text-muted);">Crie contas, defina categorias (Administrador ou Usuário Padrão), redefina senhas ou inative acessos preservando o histórico de auditoria.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openUserModal()">+ Novo Usuário</button>
+            </div>
+            <div class="table-container" style="border:none; box-shadow:none;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nome &amp; Login</th>
+                    <th>E-mail</th>
+                    <th>Categoria</th>
+                    <th>Setor</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             GUIA ADMIN 5: ESTRUTURAS, CATEGORIAS & SERVIDOR
+             ================================================================== -->
+        <section id="view-config" class="view-section">
+          <div class="subtabs">
+            <button class="subtab-btn active" data-subtab="estruturas" onclick="switchConfigSubtab('estruturas')">Estruturas &amp; Categorias</button>
+            <button class="subtab-btn" data-subtab="seguranca" onclick="switchConfigSubtab('seguranca')">Servidor &amp; Segurança</button>
+          </div>
+
+          <!-- Sub-aba 1: Estruturas 100% Editáveis -->
+          <div id="subtab-estruturas" class="config-subtab">
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>Identidade do Painel &amp; Sessão</h3>
+                  <p style="font-size:0.78rem; color:var(--text-muted);">Personalize o cabeçalho e o tempo limite de inatividade.</p>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="saveIdentityConfig()">Salvar Identidade</button>
+              </div>
+              <div class="form-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <div class="form-group">
+                  <label for="cfgAppTitle">Título da Ferramenta</label>
+                  <input type="text" id="cfgAppTitle" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label for="cfgSectorName">Nome do Setor</label>
+                  <input type="text" id="cfgSectorName" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label for="cfgTimeout">Timeout de Sessão (min)</label>
+                  <input type="number" id="cfgTimeout" class="form-input" min="5" max="240" />
+                </div>
+              </div>
+            </div>
+
+            <div class="config-grid">
+              <div class="config-card">
+                <div class="config-card-header">
+                  <div><h3>Etapas / Status do Fluxo</h3><p>Define colunas do Kanban e etapa de conclusão.</p></div>
+                  <button class="btn btn-secondary btn-sm" onclick="openStructModal('stage')">+ Nova Etapa</button>
+                </div>
+                <div id="configStagesList" class="struct-list"></div>
+              </div>
+
+              <div class="config-card">
+                <div class="config-card-header">
+                  <div><h3>Tipos de Serviço</h3><p>Categorias de atendimento do SGI.</p></div>
+                  <button class="btn btn-secondary btn-sm" onclick="openStructModal('service')">+ Novo Serviço</button>
+                </div>
+                <div id="configServicesList" class="struct-list"></div>
+              </div>
+
+              <div class="config-card">
+                <div class="config-card-header">
+                  <div><h3>Setores / Unidades</h3><p>Origem e destino das tramitações.</p></div>
+                  <button class="btn btn-secondary btn-sm" onclick="openStructModal('sector')">+ Novo Setor</button>
+                </div>
+                <div id="configSectorsList" class="struct-list"></div>
+              </div>
+
+              <div class="config-card">
+                <div class="config-card-header">
+                  <div><h3>Prioridades &amp; SLA Padrão</h3><p>Define níveis de urgência e prazo automático.</p></div>
+                  <button class="btn btn-secondary btn-sm" onclick="openStructModal('priority')">+ Nova Prioridade</button>
+                </div>
+                <div id="configPrioritiesList" class="struct-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-aba 2: Servidor & Segurança -->
+          <div id="subtab-seguranca" class="config-subtab hidden">
+            <div class="config-grid">
+              <div class="config-card">
+                <div class="config-card-header">
+                  <div><h3>Integração Google Apps Script</h3><p>Conecte sua planilha privada do Google Drive como banco de dados seguro.</p></div>
+                </div>
+                <div class="form-group">
+                  <label for="cfgGasUrl">URL da Web App</label>
+                  <input type="url" id="cfgGasUrl" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-sm" onclick="saveGasUrlFromConfig()">Salvar &amp; Testar Conexão</button>
+                  <button class="btn btn-secondary btn-sm" onclick="clearGasUrl()">Voltar ao Modo Local</button>
+                </div>
+              </div>
+
+              <div class="config-card">
+                <div class="config-card-header">
+                  <div><h3>Backup, Restauração &amp; Dados Iniciais</h3><p>Exporte ou restaure todo o estado (estruturas, usuários e tramitações).</p></div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-secondary btn-sm" onclick="exportJSON()">Baixar Backup (JSON)</button>
+                  <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                    Restaurar JSON
+                    <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;" />
+                  </label>
+                  <button class="btn btn-danger btn-sm" onclick="confirmClearTramitacoes()">Limpar Tramitações</button>
+                  <button class="btn btn-secondary btn-sm" onclick="confirmResetSeed()">Restaurar Padrão Inicial</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       POPOVER DE ALERTAS
+       ======================================================================== -->
+  <div id="alertsPopover" class="alerts-popover hidden">
+    <div class="alerts-header">
+      <strong style="font-size:0.88rem;">Central de Alertas</strong>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-secondary btn-xs" onclick="requestBrowserNotifications()">Ativar Push</button>
+        <button class="btn btn-secondary btn-xs" onclick="markAllAlertsRead()">Marcar lidas</button>
+      </div>
+    </div>
+    <div id="alertsList" class="alerts-list"></div>
+  </div>
+
+  <!-- ========================================================================
+       DRAWER LATERAL: DETALHES & LINHA DO TEMPO DA TRAMITAÇÃO
+       ======================================================================== -->
+  <div id="detailDrawer" class="drawer-overlay" onclick="if(event.target===this) closeDrawer()">
+    <div class="drawer-panel">
+      <div class="modal-header">
+        <div>
+          <span id="drawerProtocol" style="font-family:var(--font-mono); font-size:0.76rem; color:var(--brand-primary); font-weight:700;"></span>
+          <h3 id="drawerSubject" style="margin-top:2px;"></h3>
+        </div>
+        <button class="icon-btn" onclick="closeDrawer()" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:18px;">
+        <div id="drawerMeta" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+
+        <!-- Despacho Rápido do Administrador -->
+        <form id="adminDispatchForm" class="panel-card" style="margin:0; padding:14px;" onsubmit="handleAdminDispatch(event)">
+          <h4 style="font-size:0.86rem; margin-bottom:10px;">Novo Despacho / Movimentação (Admin)</h4>
+          <div class="form-grid">
+            <div class="form-group"><label for="dispatchStage">Nova Etapa</label><select id="dispatchStage" class="form-select"></select></div>
+            <div class="form-group"><label for="dispatchSector">Setor Atual</label><select id="dispatchSector" class="form-select"></select></div>
+            <div class="form-group full"><label for="dispatchAssignee">Atribuir Responsável</label><select id="dispatchAssignee" class="form-select"></select></div>
+            <div class="form-group full"><label for="dispatchNote">Parecer / Observação *</label><textarea id="dispatchNote" class="form-textarea" required placeholder="Descreva a movimentação ou orientação..."></textarea></div>
+          </div>
+          <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary btn-sm">Registrar Despacho</button>
+          </div>
+        </form>
+
+        <div>
+          <h4 style="font-size:0.86rem; margin-bottom:10px;">Linha do Tempo &amp; Auditoria</h4>
+          <div id="drawerTimeline" class="timeline"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: CRIAR / EDITAR TRAMITAÇÃO
+       ======================================================================== -->
+  <div id="tramitacaoModalOverlay" class="modal-overlay" onclick="if(event.target===this) closeModal('tramitacaoModalOverlay')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="tramitacaoModalTitle">Nova Tramitação</h3>
+        <button class="icon-btn" onclick="closeModal('tramitacaoModalOverlay')">✕</button>
+      </div>
+      <form id="tramitacaoForm" onsubmit="handleSaveTramitacao(event)">
+        <div class="modal-body">
+          <input type="hidden" id="editTramitacaoId" />
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="fSubject">Assunto / Descrição da Demanda *</label>
+              <input type="text" id="fSubject" class="form-input" required placeholder="Ex: Catalogação de lote de periódicos" />
+            </div>
+            <div class="form-group">
+              <label for="fService">Tipo de Serviço * <button type="button" class="btn btn-xs btn-secondary" onclick="openStructModal('service')">+ Novo</button></label>
+              <select id="fService" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="fPriority">Prioridade &amp; SLA * <button type="button" class="btn btn-xs btn-secondary" onclick="openStructModal('priority')">+ Nova</button></label>
+              <select id="fPriority" class="form-select" required onchange="applyPrioritySLA()"></select>
+            </div>
+            <div class="form-group">
+              <label for="fRequester">Solicitante *</label>
+              <input type="text" id="fRequester" class="form-input" required placeholder="Nome de quem solicitou" />
+            </div>
+            <div class="form-group">
+              <label for="fAssignee">Responsável (Operador/Admin) *</label>
+              <select id="fAssignee" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="fOrigin">Setor de Origem *</label>
+              <select id="fOrigin" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="fCurrentSector">Setor Atual *</label>
+              <select id="fCurrentSector" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="fStage">Etapa Inicial / Atual *</label>
+              <select id="fStage" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="fDueDate">Prazo Final (SLA) *</label>
+              <input type="date" id="fDueDate" class="form-input" required />
+            </div>
+            <div class="form-group full">
+              <label for="fNote">Observação Inicial / Despacho</label>
+              <textarea id="fNote" class="form-textarea" placeholder="Instruções para o responsável..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('tramitacaoModalOverlay')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Tramitação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: DEVOLUTIVA DO OPERADOR (CONCLUIR ETAPA / PENDÊNCIA)
+       ======================================================================== -->
+  <div id="handoffModalOverlay" class="modal-overlay" onclick="if(event.target===this) closeModal('handoffModalOverlay')">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-header">
+        <h3 id="handoffTitle">Registrar Resultado da Etapa</h3>
+        <button class="icon-btn" onclick="closeModal('handoffModalOverlay')">✕</button>
+      </div>
+      <form id="handoffForm" onsubmit="handleHandoffSubmit(event)">
+        <div class="modal-body">
+          <input type="hidden" id="handoffTramitacaoId" />
+          <input type="hidden" id="handoffMode" />
+          <p id="handoffSubtitle" style="font-size:0.83rem; color:var(--text-secondary); margin-bottom:12px;"></p>
+          <div class="form-group">
+            <label for="handoffNote">Resultado / Parecer Técnico *</label>
+            <textarea id="handoffNote" class="form-textarea" required placeholder="Descreva o que foi executado ou o motivo da pendência..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('handoffModalOverlay')">Cancelar</button>
+          <button type="submit" id="handoffSubmitBtn" class="btn btn-emerald">Enviar &amp; Alertar Gestão</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: CRIAR / EDITAR USUÁRIO
+       ======================================================================== -->
+  <div id="userModalOverlay" class="modal-overlay" onclick="if(event.target===this) closeModal('userModalOverlay')">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-header">
+        <h3 id="userModalTitle">Novo Usuário</h3>
+        <button class="icon-btn" onclick="closeModal('userModalOverlay')">✕</button>
+      </div>
+      <form id="userForm" onsubmit="handleSaveUser(event)">
+        <div class="modal-body">
+          <input type="hidden" id="editUserId" />
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-group"><label for="uName">Nome Completo *</label><input type="text" id="uName" class="form-input" required placeholder="Ex: Michel Borges" /></div>
+            <div class="form-group"><label for="uLogin">Login de Acesso *</label><input type="text" id="uLogin" class="form-input" required placeholder="Ex: Michel" /></div>
+            <div class="form-group"><label for="uEmail">E-mail (opcional)</label><input type="email" id="uEmail" class="form-input" placeholder="Ex: michel@sgi.bib.br" /></div>
+            <div class="form-group">
+              <label for="uRole">Categoria de Acesso *</label>
+              <select id="uRole" class="form-select" required>
+                <option value="PADRAO">Usuário Padrão (Apenas Minha Fila &amp; Devolutivas)</option>
+                <option value="ADMIN">Administrador (Gestão Completa, Usuários &amp; Minha Fila)</option>
+              </select>
+            </div>
+            <div class="form-group"><label for="uSector">Setor Vinculado *</label><select id="uSector" class="form-select" required></select></div>
+            <div class="form-group">
+              <label for="uPassword">Senha <span id="uPassHint" style="font-weight:400; color:var(--text-muted);">(hash SHA-256)</span></label>
+              <input type="password" id="uPassword" class="form-input" placeholder="Deixe em branco para manter a atual" />
+            </div>
+            <label class="checkbox-row"><input type="checkbox" id="uActive" checked /><span>Conta Ativa</span></label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('userModalOverlay')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Usuário</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: CRIAR / EDITAR ESTRUTURAS (ETAPA, SERVIÇO, SETOR, PRIORIDADE)
+       ======================================================================== -->
+  <div id="structModalOverlay" class="modal-overlay" onclick="if(event.target===this) closeModal('structModalOverlay')">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 id="structModalTitle">Editar Item</h3>
+        <button class="icon-btn" onclick="closeModal('structModalOverlay')">✕</button>
+      </div>
+      <form id="structForm" onsubmit="handleSaveStruct(event)">
+        <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+          <input type="hidden" id="structType" />
+          <input type="hidden" id="structId" />
+          <div class="form-group">
+            <label for="sName">Nome *</label>
+            <input type="text" id="sName" class="form-input" required />
+          </div>
+          <div id="sColorWrap" class="form-group">
+            <label for="sColor">Cor de Identificação</label>
+            <input type="color" id="sColor" class="form-input" style="height:40px; padding:4px;" value="#0F4C5C" />
+          </div>
+          <div id="sAcronymWrap" class="form-group hidden">
+            <label for="sAcronym">Sigla *</label>
+            <input type="text" id="sAcronym" class="form-input" maxlength="10" placeholder="Ex: SGI" />
+          </div>
+          <div id="sSlaWrap" class="form-group hidden">
+            <label for="sSlaDays">SLA Padrão (dias úteis/corridos) *</label>
+            <input type="number" id="sSlaDays" class="form-input" min="1" max="365" value="5" />
+          </div>
+          <div id="sStageExtra" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="form-group">
+              <label for="sOrder">Ordem no Fluxo</label>
+              <input type="number" id="sOrder" class="form-input" min="1" value="1" />
+            </div>
+            <label class="checkbox-row"><input type="checkbox" id="sIsAwaiting" /><span>Marca como etapa de "Aguardando Validação SGI"</span></label>
+            <label class="checkbox-row"><input type="checkbox" id="sIsCompleted" /><span>Marca a tramitação como Concluída</span></label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('structModalOverlay')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL DE CONFIRMAÇÃO CUSTOMIZADO (SUBSTITUI confirm())
+       ======================================================================== -->
+  <div id="confirmModalOverlay" class="modal-overlay" onclick="if(event.target===this) closeModal('confirmModalOverlay')">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Confirmar Ação</h3>
+        <button class="icon-btn" onclick="closeModal('confirmModalOverlay')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="font-size:0.88rem; color:var(--text-secondary);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('confirmModalOverlay')">Cancelar</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-danger">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST STACK -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script>
+    /* ========================================================================
+       SGI BIBLIOTECA — ENGINE PRINCIPAL (AUTOCONTIDO + API GOOGLE APPS SCRIPT)
+       ======================================================================== */
+    const STORAGE_KEY = 'sgi_etapa2_state_v2';
+    const GAS_URL_KEY = 'sgi_etapa2_gas_url';
+    const THEME_KEY = 'sgi_etapa2_theme';
+    const POLL_INTERVAL_MS = 45000;
+
+    let state = null;
+    let session = { user: null, token: null, viewMode: 'ADMIN', lastActivity: Date.now() };
+    let currentTab = 'dashboard';
+    let activeDrawerId = null;
+    let pollTimer = null;
+    let idleTimer = null;
+    let confirmCallback = null;
+    let lastKnownUnreadCount = 0;
+
+    /* ------------------------------------------------------------------------
+       0. UTILITÁRIOS (DATAS, ESCAPE HTML, ID, SHA-256 COM FALLBACK PURO JS)
+       ------------------------------------------------------------------------ */
+    function uid(prefix) {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function relativeDate(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '—';
+      const [y, m, d] = isoDate.slice(0, 10).split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatDateTimeBR(isoStr) {
+      if (!isoStr) return '—';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'US').trim().split(/\s+/);
+      return ((parts[0]?.[0] || '') + (parts[parts.length - 1]?.[0] || '')).toUpperCase() || 'US';
+    }
+
+    // Hash SHA-256 nativo com fallback puro em JS (funciona até em file://)
+    async function sha256(message) {
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const msgBuffer = new TextEncoder().encode(message);
+          const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+          return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch (e) { /* segue para fallback */ }
+      }
+      return sha256Fallback(message);
+    }
+
+    function sha256Fallback(ascii) {
+      function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
+      const mathPow = Math.pow, maxWord = mathPow(2, 32);
+      let result = '', words = [], asciiBitLength = ascii.length * 8;
+      const hash = [], k = [];
+      let primeCounter = 0, isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      ascii += '\x80';
+      while (ascii.length % 64 - 56) ascii += '\x00';
+      for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = ((asciiBitLength / maxWord) | 0);
+      words[words.length] = (asciiBitLength);
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16), oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+            + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
+            + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+            + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((temp1 + temp2) | 0);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? 0 : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    function showToast(msg, type = 'success') {
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3400);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmOkBtn').onclick = () => {
+        closeModal('confirmModalOverlay');
+        if (typeof confirmCallback === 'function') confirmCallback();
+      };
+      document.getElementById('confirmModalOverlay').classList.add('open');
+    }
+
+    /* ------------------------------------------------------------------------
+       1. ESTADO INICIAL LIMPO (CONTA BOOTSTRAP: Michel / 12345678)
+       ------------------------------------------------------------------------ */
+    function getSeedState() {
+      return {
+        identity: {
+          appTitle: 'SGI Biblioteca',
+          sectorName: 'Setor de Gestão da Informação (SGI)',
+          sessionTimeoutMin: 30
+        },
+        stages: [
+          { id: 'stg_1', name: 'Em Execução', color: '#0369A1', order: 1, isCompleted: false, isAwaitingValidation: false },
+          { id: 'stg_2', name: 'Aguardando Validação SGI', color: '#B45309', order: 2, isCompleted: false, isAwaitingValidation: true },
+          { id: 'stg_3', name: 'Concluído', color: '#047857', order: 3, isCompleted: true, isAwaitingValidation: false }
+        ],
+        services: [
+          { id: 'srv_1', name: 'Catalogação de Acervo', color: '#0F766E' }
+        ],
+        sectors: [
+          { id: 'sec_sgi', name: 'Setor de Gestão da Informação', acronym: 'SGI' }
+        ],
+        priorities: [
+          { id: 'pri_1', name: 'Normal', color: '#0369A1', slaDays: 5 },
+          { id: 'pri_2', name: 'Urgente', color: '#BE123C', slaDays: 2 }
+        ],
+        users: [
+          {
+            id: 'usr_michel',
+            name: 'Michel Borges',
+            username: 'Michel',
+            email: 'michel@sgi.bib.br',
+            role: 'ADMIN',
+            sectorId: 'sec_sgi',
+            active: true,
+            passwordHash: null,
+            isDefaultPass: true
+          }
+        ],
+        tramitacoes: [
+          {
+            id: 'SGI-2026-0001',
+            subject: 'Exemplo Inicial — Revisão de Fluxo Informacional SGI',
+            serviceId: 'srv_1',
+            requester: 'Michel Borges',
+            assigneeId: 'usr_michel',
+            originId: 'sec_sgi',
+            currentSectorId: 'sec_sgi',
+            stageId: 'stg_1',
+            priorityId: 'pri_1',
+            createdAt: relativeDate(0),
+            dueDate: relativeDate(5),
+            completedAt: null,
+            history: [
+              { date: new Date().toISOString(), sectorId: 'sec_sgi', stageId: 'stg_1', author: 'Michel Borges', note: 'Registro inicial de exemplo. Edite ou exclua livremente.' }
+            ]
+          }
+        ],
+        alerts: []
+      };
+    }
+
+    function saveLocalState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
+    }
+
+    async function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.users && parsed.stages) { state = parsed; }
+        }
+      } catch (e) { console.error(e); }
+
+      if (!state) state = getSeedState();
+
+      // Garante hash SHA-256 real para a conta Bootstrap inicial (12345678)
+      const defaultHash = await sha256('12345678');
+      let changed = false;
+      state.users.forEach(u => {
+        if (!u.passwordHash) { u.passwordHash = defaultHash; u.isDefaultPass = true; changed = true; }
+      });
+      if (changed || !localStorage.getItem(STORAGE_KEY)) saveLocalState();
+    }
+
+    /* ------------------------------------------------------------------------
+       2. CAMADA DE SERVIÇO (API GOOGLE APPS SCRIPT + MODO LOCAL)
+       ------------------------------------------------------------------------ */
+    const ApiService = {
+      getUrl() { return (localStorage.getItem(GAS_URL_KEY) || '').trim(); },
+      setUrl(url) {
+        if (url) localStorage.setItem(GAS_URL_KEY, url.trim());
+        else localStorage.removeItem(GAS_URL_KEY);
+      },
+      isCloud() { return !!this.getUrl(); },
+
+      async request(action, payload = {}) {
+        const url = this.getUrl();
+        if (!url) {
+          return this.handleLocal(action, payload);
+        }
+
+        // POST com text/plain evita preflight CORS no Google Apps Script
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, token: session.token, payload })
+        });
+        if (!response.ok) throw new Error(`Erro HTTP ${response.status} ao comunicar com o servidor.`);
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.error || 'Erro retornado pelo servidor.');
+        if (data.state) {
+          state = data.state;
+          saveLocalState();
+        }
+        return data;
+      },
+
+      // Simulação fiel do backend quando em Modo Local (Offline)
+      async handleLocal(action, payload) {
+        if (action === 'ping') return { ok: true, mode: 'local' };
+
+        if (action === 'login') {
+          const loginKey = (payload.username || '').trim().toLowerCase();
+          const user = state.users.find(u =>
+            ((u.username || '').toLowerCase() === loginKey || (u.email || '').toLowerCase() === loginKey)
+          );
+          if (!user) throw new Error('Usuário não encontrado.');
+          if (!user.active) throw new Error('Esta conta está inativa. Contate o administrador.');
+          if (user.passwordHash !== payload.passwordHash) throw new Error('Senha incorreta.');
+          return { ok: true, token: 'local_tok_' + Date.now(), user: { ...user }, state };
+        }
+
+        if (action === 'logout') return { ok: true };
+
+        if (action === 'sync') {
+          return { ok: true, state };
+        }
+
+        // Em modo local, as mutações já atualizam `state` em memória e persistem aqui
+        saveLocalState();
+        return { ok: true, state };
+      }
+    };
+
+    /* ------------------------------------------------------------------------
+       3. HELPERS DE DOMÍNIO (LOOKUP SEGURO)
+       ------------------------------------------------------------------------ */
+    function getStage(id) {
+      return state.stages.find(s => s.id === id) || state.stages[0] || { id: '', name: 'Sem Etapa', color: '#64748B', order: 1, isCompleted: false };
+    }
+    function getService(id) {
+      return state.services.find(s => s.id === id) || state.services[0] || { id: '', name: 'Geral', color: '#0F4C5C' };
+    }
+    function getSector(id) {
+      return state.sectors.find(s => s.id === id) || state.sectors[0] || { id: '', name: 'SGI', acronym: 'SGI' };
+    }
+    function getPriority(id) {
+      return state.priorities.find(p => p.id === id) || state.priorities[0] || { id: '', name: 'Normal', color: '#0369A1', slaDays: 5 };
+    }
+    function getUser(id) {
+      return state.users.find(u => u.id === id) || { id: '', name: 'Não atribuído', username: '—', role: 'PADRAO', sectorId: '' };
+    }
+
+    function getSlaStatus(item) {
+      const stg = getStage(item.stageId);
+      if (stg.isCompleted) return { code: 'done', label: 'Concluído', badge: 'badge-emerald' };
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const due = new Date(item.dueDate + 'T00:00:00');
+      const diffDays = Math.ceil((due - today) / 86400000);
+      if (diffDays < 0) return { code: 'overdue', label: `Atrasado (${Math.abs(diffDays)}d)`, badge: 'badge-rose' };
+      if (diffDays <= 1) return { code: 'warning', label: diffDays === 0 ? 'Vence hoje' : 'Vence amanhã', badge: 'badge-amber' };
+      return { code: 'ok', label: `No prazo (${diffDays}d)`, badge: 'badge-sky' };
+    }
+
+    /* ------------------------------------------------------------------------
+       4. AUTENTICAÇÃO, CONFIGURAÇÃO DE SERVIDOR & SESSÃO
+       ------------------------------------------------------------------------ */
+    function toggleServerPanel() {
+      const panel = document.getElementById('serverPanel');
+      panel.classList.toggle('hidden');
+      document.getElementById('serverToggleArrow').textContent = panel.classList.contains('hidden') ? '▾' : '▴';
+    }
+
+    function updateLoginModeUI() {
+      const url = ApiService.getUrl();
+      document.getElementById('gasUrlInput').value = url;
+      const cfgGas = document.getElementById('cfgGasUrl');
+      if (cfgGas) cfgGas.value = url;
+      const pill = document.getElementById('loginModePill');
+      const txt = document.getElementById('loginModeText');
+      if (url) {
+        pill.classList.add('cloud');
+        txt.textContent = 'Modo Nuvem — Google Apps Script Conectado';
+      } else {
+        pill.classList.remove('cloud');
+        txt.textContent = 'Modo Local (Offline)';
+      }
+    }
+
+    async function saveGasUrl(customUrl = null) {
+      const url = (customUrl !== null ? customUrl : document.getElementById('gasUrlInput').value).trim();
+      if (!url) { showToast('Informe uma URL válida da Web App.', 'error'); return; }
+      ApiService.setUrl(url);
+      updateLoginModeUI();
+      try {
+        await ApiService.request('ping');
+        setSyncStatus('online', 'Nuvem (Conectado)');
+        showToast('Conexão com Google Apps Script verificada com sucesso!');
+      } catch (err) {
+        showToast(`URL salva, mas o teste falhou: ${err.message}`, 'warning');
+      }
+    }
+
+    function saveGasUrlFromConfig() {
+      saveGasUrl(document.getElementById('cfgGasUrl').value);
+    }
+
+    function clearGasUrl() {
+      ApiService.setUrl('');
+      updateLoginModeUI();
+      setSyncStatus('', 'Modo Local');
+      showToast('Alternado para Modo Local (Offline).', 'warning');
+    }
+
+    function setSyncStatus(cls, text) {
+      const pill = document.getElementById('syncPill');
+      pill.className = `sync-pill ${cls}`;
+      document.getElementById('syncStatusText').textContent = text;
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const passwordHash = await sha256(password);
+      await performLogin({ username, passwordHash });
+    }
+
+    async function performLogin(credentials) {
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Autenticando...';
+      try {
+        const res = await ApiService.request('login', credentials);
+        session.user = res.user;
+        session.token = res.token;
+        session.lastActivity = Date.now();
+        if (res.state) state = res.state;
+
+        session.viewMode = (session.user.role === 'ADMIN') ? 'ADMIN' : 'PADRAO';
+
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        document.getElementById('loginForm').reset();
+
+        setSyncStatus(ApiService.isCloud() ? 'online' : '', ApiService.isCloud() ? 'Nuvem (Sincronizado)' : 'Modo Local');
+        applyRoleUI();
+        renderAll();
+        startSessionWatchers();
+        showToast(`Bem-vindo(a), ${session.user.name}!`);
+      } catch (err) {
+        showToast(err.message || 'Falha na autenticação.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar no Sistema';
+      }
+    }
+
+    async function handleLogout(reason = null) {
+      stopSessionWatchers();
+      try { await ApiService.request('logout'); } catch (e) {}
+      session = { user: null, token: null, viewMode: 'ADMIN', lastActivity: Date.now() };
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('alertsPopover').classList.add('hidden');
+      closeDrawer();
+      if (reason) showToast(reason, 'warning');
+    }
+
+    function startSessionWatchers() {
+      stopSessionWatchers();
+      ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => {
+        window.addEventListener(ev, touchActivity, { passive: true });
+      });
+
+      idleTimer = setInterval(() => {
+        if (!session.user) return;
+        const limitMs = (state.identity.sessionTimeoutMin || 30) * 60000;
+        if (Date.now() - session.lastActivity > limitMs) {
+          handleLogout('Sessão encerrada automaticamente por inatividade.');
+        }
+      }, 15000);
+
+      if (ApiService.isCloud()) {
+        pollTimer = setInterval(async () => {
+          if (!session.user) return;
+          try {
+            await ApiService.request('sync');
+            renderAll();
+          } catch (e) { console.warn('Falha no polling:', e); }
+        }, POLL_INTERVAL_MS);
+      }
+    }
+
+    function stopSessionWatchers() {
+      if (pollTimer) clearInterval(pollTimer);
+      if (idleTimer) clearInterval(idleTimer);
+      pollTimer = null;
+      idleTimer = null;
+    }
+
+    function touchActivity() { session.lastActivity = Date.now(); }
+
+    /* ------------------------------------------------------------------------
+       5. CONTROLE DE ACESSO (RBAC: ADMIN e PADRAO) & ALTERNADOR DO ADMIN
+       ------------------------------------------------------------------------ */
+    function isEffectiveAdmin() {
+      return session.user && session.user.role === 'ADMIN' && session.viewMode === 'ADMIN';
+    }
+
+    function setActiveViewMode(mode) {
+      if (!session.user || session.user.role !== 'ADMIN') return;
+      session.viewMode = mode;
+      applyRoleUI();
+      renderAll();
+    }
+
+    function applyRoleUI() {
+      const isAdminAccount = session.user.role === 'ADMIN';
+      const adminMode = isEffectiveAdmin();
+
+      const switcher = document.getElementById('roleSwitcher');
+      switcher.classList.toggle('hidden', !isAdminAccount);
+      document.getElementById('switchAdminBtn').classList.toggle('active', adminMode);
+      document.getElementById('switchOpBtn').classList.toggle('active', !adminMode);
+
+      document.getElementById('navGroupAdmin').classList.toggle('hidden', !adminMode);
+      document.getElementById('adminBackupActions').classList.toggle('hidden', !adminMode);
+      document.getElementById('btnNewTramitacao').classList.toggle('hidden', !adminMode);
+      document.getElementById('navGroupOperador').classList.remove('hidden');
+
+      if (!adminMode) {
+        switchTab('minha-fila');
+      } else if (currentTab === 'minha-fila' || !document.getElementById(`view-${currentTab}`)) {
+        switchTab('dashboard');
+      } else {
+        switchTab(currentTab);
+      }
+    }
+
+    function switchTab(tab) {
+      if (!isEffectiveAdmin() && tab !== 'minha-fila') tab = 'minha-fila';
+      currentTab = tab;
+
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(`view-${tab}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      const headers = {
+        'minha-fila': ['Minha Fila de Execução', `Demandas atribuídas a ${session.user.name}`],
+        'dashboard': ['Painel Analítico', `Visão gerencial — ${state.identity.sectorName}`],
+        'tramitacoes': ['Tramitações', 'Gestão completa, atribuição de usuários e auditoria'],
+        'kanban': ['Quadro Kanban', 'Arraste cartões para atualizar etapas em tempo real'],
+        'usuarios': ['Usuários & Permissões', 'Gerencie contas de Administradores e Usuários Padrão'],
+        'config': ['Estruturas & Categorias', 'Gerencie etapas, serviços, setores, SLAs e servidor']
+      };
+      document.getElementById('pageTitle').textContent = headers[tab][0];
+      document.getElementById('pageSubtitle').textContent = headers[tab][1];
+      toggleSidebar(false);
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebarBackdrop').classList.toggle('open', open);
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem(THEME_KEY, next);
+    }
+
+    /* ------------------------------------------------------------------------
+       6. SISTEMA DE ALERTAS (SINO + PUSH DO NAVEGADOR)
+       ------------------------------------------------------------------------ */
+    function pushAlert({ userId, type, tramitacaoId, message }) {
+      state.alerts.unshift({
+        id: uid('alr'),
+        userId,
+        type,
+        tramitacaoId,
+        message,
+        read: false,
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    function notifyAdmins({ type, tramitacaoId, message }) {
+      state.users
+        .filter(u => u.active && u.role === 'ADMIN' && u.id !== session.user.id)
+        .forEach(admin => pushAlert({ userId: admin.id, type, tramitacaoId, message }));
+    }
+
+    function renderAlerts() {
+      const myAlerts = state.alerts.filter(a => a.userId === session.user.id);
+      const unread = myAlerts.filter(a => !a.read);
+      const badge = document.getElementById('bellBadge');
+      badge.textContent = unread.length;
+      badge.classList.toggle('hidden', unread.length === 0);
+
+      if (unread.length > lastKnownUnreadCount && 'Notification' in window && Notification.permission === 'granted') {
+        new Notification(state.identity.appTitle, { body: unread[0].message });
+      }
+      lastKnownUnreadCount = unread.length;
+
+      const list = document.getElementById('alertsList');
+      if (myAlerts.length === 0) {
+        list.innerHTML = `<div style="padding:24px; text-align:center; color:var(--text-muted); font-size:0.83rem;">Nenhum alerta no momento.</div>`;
+        return;
+      }
+      list.innerHTML = myAlerts.slice(0, 30).map(a => `
+        <div class="alert-item ${a.read ? '' : 'unread'}" onclick="openAlertItem('${a.id}', '${escapeHTML(a.tramitacaoId || '')}')">
+          <div style="font-weight:${a.read ? '400' : '600'}; margin-bottom:3px;">${escapeHTML(a.message)}</div>
+          <div style="font-size:0.72rem; color:var(--text-muted);">${formatDateTimeBR(a.createdAt)}</div>
+        </div>
+      `).join('');
+    }
+
+    function toggleAlertsPopover() {
+      document.getElementById('alertsPopover').classList.toggle('hidden');
+    }
+
+    async function openAlertItem(alertId, tramitacaoId) {
+      const al = state.alerts.find(a => a.id === alertId);
+      if (al) al.read = true;
+      await ApiService.request('mark_alerts_read', { alertIds: [alertId] });
+      document.getElementById('alertsPopover').classList.add('hidden');
+      renderAlerts();
+      if (tramitacaoId) openDrawer(tramitacaoId);
+    }
+
+    async function markAllAlertsRead() {
+      const ids = [];
+      state.alerts.forEach(a => {
+        if (a.userId === session.user.id && !a.read) { a.read = true; ids.push(a.id); }
+      });
+      await ApiService.request('mark_alerts_read', { alertIds: ids });
+      renderAlerts();
+      showToast('Alertas marcados como lidos.');
+    }
+
+    function requestBrowserNotifications() {
+      if (!('Notification' in window)) { showToast('Seu navegador não suporta notificações nativas.', 'warning'); return; }
+      Notification.requestPermission().then(perm => {
+        showToast(perm === 'granted' ? 'Notificações do navegador ativadas!' : 'Permissão de notificação recusada.', perm === 'granted' ? 'success' : 'warning');
+      });
+    }
+
+    /* ------------------------------------------------------------------------
+       7. RENDERIZAÇÃO GERAL
+       ------------------------------------------------------------------------ */
+    function renderAll() {
+      if (!session.user) return;
+      renderIdentityUI();
+      renderAlerts();
+      renderMyQueue();
+      if (isEffectiveAdmin()) {
+        renderDashboard();
+        populateFilterSelects();
+        renderTramitacoesTable();
+        renderKanban();
+        renderUsersTable();
+        renderConfigLists();
+      }
+      if (activeDrawerId) openDrawer(activeDrawerId, true);
+    }
+
+    function renderIdentityUI() {
+      document.title = `${state.identity.appTitle} — Gestão de Tramitações`;
+      document.getElementById('sidebarAppTitle').textContent = state.identity.appTitle;
+      document.getElementById('sidebarSectorShort').textContent = state.identity.sectorName;
+      document.getElementById('profileName').textContent = session.user.name;
+      document.getElementById('profileAvatar').textContent = getInitials(session.user.name);
+      document.getElementById('profileRoleLabel').textContent = session.user.role === 'ADMIN' ? 'Administrador' : 'Usuário Padrão';
+
+      document.getElementById('defaultPassBanner').classList.toggle('hidden', !session.user.isDefaultPass);
+
+      const myCount = state.tramitacoes.filter(t => t.assigneeId === session.user.id && !getStage(t.stageId).isCompleted).length;
+      document.getElementById('navBadgeMyQueue').textContent = myCount;
+      document.getElementById('navBadgeTotal').textContent = state.tramitacoes.length;
+      document.getElementById('navBadgeUsers').textContent = state.users.filter(u => u.active).length;
+
+      document.getElementById('cfgAppTitle').value = state.identity.appTitle;
+      document.getElementById('cfgSectorName').value = state.identity.sectorName;
+      document.getElementById('cfgTimeout').value = state.identity.sessionTimeoutMin || 30;
+      document.getElementById('cfgGasUrl').value = ApiService.getUrl();
+
+      document.getElementById('printTitle').textContent = `${state.identity.appTitle} — Relatório de Tramitações`;
+      document.getElementById('printMeta').textContent = `${state.identity.sectorName} • Emitido por ${session.user.name} em ${formatDateTimeBR(new Date().toISOString())}`;
+    }
+
+    /* ------------------------------------------------------------------------
+       8. MINHA FILA & HANDOFF (OPERADOR / ADMIN)
+       ------------------------------------------------------------------------ */
+    function renderMyQueue() {
+      const showCompleted = document.getElementById('showCompletedQueue').checked;
+      const items = state.tramitacoes
+        .filter(t => t.assigneeId === session.user.id)
+        .filter(t => showCompleted || !getStage(t.stageId).isCompleted)
+        .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+
+      const grid = document.getElementById('myQueueGrid');
+      if (items.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:32px; color:var(--text-muted);">Nenhuma demanda pendente na sua fila no momento.</div>`;
+        return;
+      }
+
+      const sortedStages = [...state.stages].sort((a, b) => a.order - b.order);
+      grid.innerHTML = items.map(t => {
+        const stg = getStage(t.stageId);
+        const srv = getService(t.serviceId);
+        const pri = getPriority(t.priorityId);
+        const sla = getSlaStatus(t);
+        const idx = Math.max(0, sortedStages.findIndex(s => s.id === stg.id));
+        const pct = Math.round(((idx + 1) / Math.max(1, sortedStages.length)) * 100);
+
+        return `
+          <article class="queue-card ${sla.code}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-family:var(--font-mono); font-size:0.76rem; font-weight:700; color:var(--brand-primary);">${escapeHTML(t.id)}</span>
+              <span class="badge ${sla.badge}">${escapeHTML(sla.label)}</span>
+            </div>
+            <div>
+              <h4 style="font-size:0.95rem; margin-bottom:4px;">${escapeHTML(t.subject)}</h4>
+              <p style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(srv.name)} • Solicitante: ${escapeHTML(t.requester)}</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <span class="badge badge-neutral"><span class="color-dot" style="background:${stg.color}"></span>${escapeHTML(stg.name)}</span>
+              <span class="badge badge-neutral"><span class="color-dot" style="background:${pri.color}"></span>${escapeHTML(pri.name)}</span>
+              <span class="badge badge-neutral">Prazo: ${formatDateBR(t.dueDate)}</span>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;">
+                <span>Progresso do fluxo</span><span>${pct}%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+              ${!stg.isCompleted ? `
+                <button class="btn btn-emerald btn-sm" onclick="openHandoffModal('${t.id}', 'complete')">Concluir Etapa</button>
+                <button class="btn btn-amber btn-sm" onclick="openHandoffModal('${t.id}', 'issue')">Pendência</button>
+              ` : ''}
+              <button class="btn btn-secondary btn-sm" onclick="openDrawer('${t.id}')">Histórico</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openHandoffModal(tramitacaoId, mode) {
+      const t = state.tramitacoes.find(x => x.id === tramitacaoId);
+      if (!t) return;
+      document.getElementById('handoffForm').reset();
+      document.getElementById('handoffTramitacaoId').value = t.id;
+      document.getElementById('handoffMode').value = mode;
+      if (mode === 'complete') {
+        document.getElementById('handoffTitle').textContent = 'Concluir Etapa & Enviar Devolutiva';
+        document.getElementById('handoffSubtitle').textContent = `Processo ${t.id} — ${t.subject}. Ao confirmar, a gestão do SGI será alertada automaticamente.`;
+        document.getElementById('handoffSubmitBtn').className = 'btn btn-emerald';
+        document.getElementById('handoffSubmitBtn').textContent = 'Concluir & Alertar Gestão';
+      } else {
+        document.getElementById('handoffTitle').textContent = 'Sinalizar Pendência / Impedimento';
+        document.getElementById('handoffSubtitle').textContent = `Processo ${t.id} — ${t.subject}. Informe o impedimento para análise dos administradores.`;
+        document.getElementById('handoffSubmitBtn').className = 'btn btn-amber';
+        document.getElementById('handoffSubmitBtn').textContent = 'Registrar Pendência';
+      }
+      document.getElementById('handoffModalOverlay').classList.add('open');
+    }
+
+    async function handleHandoffSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('handoffTramitacaoId').value;
+      const mode = document.getElementById('handoffMode').value;
+      const note = document.getElementById('handoffNote').value.trim();
+      const t = state.tramitacoes.find(x => x.id === id);
+      if (!t) return;
+
+      const sortedStages = [...state.stages].sort((a, b) => a.order - b.order);
+      if (mode === 'complete') {
+        const validationStage = sortedStages.find(s => s.isAwaitingValidation);
+        const curIdx = sortedStages.findIndex(s => s.id === t.stageId);
+        const nextStage = validationStage || sortedStages[curIdx + 1] || sortedStages[sortedStages.length - 1];
+        t.stageId = nextStage.id;
+        if (nextStage.isCompleted) t.completedAt = new Date().toISOString();
+        t.history.push({
+          date: new Date().toISOString(),
+          sectorId: t.currentSectorId,
+          stageId: t.stageId,
+          author: session.user.name,
+          note: `[Etapa Concluída] ${note}`
+        });
+        notifyAdmins({
+          type: 'stage_completed',
+          tramitacaoId: t.id,
+          message: `${session.user.name} concluiu a etapa em ${t.id} (${t.subject}).`
+        });
+      } else {
+        t.history.push({
+          date: new Date().toISOString(),
+          sectorId: t.currentSectorId,
+          stageId: t.stageId,
+          author: session.user.name,
+          note: `[Pendência Sinalizada] ${note}`
+        });
+        notifyAdmins({
+          type: 'issue_flagged',
+          tramitacaoId: t.id,
+          message: `${session.user.name} sinalizou pendência em ${t.id}: ${note.slice(0, 70)}`
+        });
+      }
+
+      await ApiService.request('complete_stage', { tramitacao: t, mode, note });
+      closeModal('handoffModalOverlay');
+      renderAll();
+      showToast(mode === 'complete' ? 'Etapa concluída e gestão notificada!' : 'Pendência registrada e gestão alertada!', mode === 'complete' ? 'success' : 'warning');
+    }
+
+    /* ------------------------------------------------------------------------
+       9. DASHBOARD ANALÍTICO & GRÁFICOS SVG NATIVOS
+       ------------------------------------------------------------------------ */
+    function renderDashboard() {
+      const total = state.tramitacoes.length;
+      const completed = state.tramitacoes.filter(t => getStage(t.stageId).isCompleted).length;
+      const active = total - completed;
+      const overdue = state.tramitacoes.filter(t => getSlaStatus(t).code === 'overdue').length;
+      const awaiting = state.tramitacoes.filter(t => getStage(t.stageId).isAwaitingValidation).length;
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Total de Tramitações</div>
+          <div class="kpi-value">${total}</div>
+          <div class="kpi-sub">${active} em andamento</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Aguardando Validação</div>
+          <div class="kpi-value" style="color:var(--accent-amber);">${awaiting}</div>
+          <div class="kpi-sub">Devolutivas para despacho</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Em Atraso (SLA)</div>
+          <div class="kpi-value" style="color:var(--accent-rose);">${overdue}</div>
+          <div class="kpi-sub">${overdue === 0 ? 'Operação dentro do prazo' : 'Requer atenção imediata'}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Taxa de Conclusão</div>
+          <div class="kpi-value" style="color:var(--accent-emerald);">${total ? Math.round((completed / total) * 100) : 0}%</div>
+          <div class="kpi-sub">${completed} concluída(s)</div>
+        </div>
+      `;
+
+      // Insights inteligentes
+      const insights = [];
+      if (total === 0) {
+        insights.push('Nenhuma tramitação cadastrada ainda. Clique em "+ Nova Tramitação" para iniciar o fluxo do SGI.');
+      } else {
+        if (overdue > 0) insights.push(`Atenção: há ${overdue} tramitação(ões) com prazo vencido.`);
+        else insights.push('Excelente: nenhuma tramitação em atraso neste momento.');
+        if (awaiting > 0) insights.push(`Existem ${awaiting} demanda(s) aguardando validação/despacho da gestão SGI.`);
+        const countsByStage = state.stages.map(s => ({ name: s.name, count: state.tramitacoes.filter(t => t.stageId === s.id).length }));
+        const topStage = countsByStage.sort((a, b) => b.count - a.count)[0];
+        if (topStage && topStage.count > 0) insights.push(`Maior concentração atual na etapa "${topStage.name}" (${topStage.count} registro(s)).`);
+      }
+      document.getElementById('smartInsightsList').innerHTML = insights.map(i => `<li>• ${escapeHTML(i)}</li>`).join('');
+
+      // Gráfico de Rosca (Etapas) em SVG
+      const stageData = state.stages.map(s => ({
+        label: s.name,
+        color: s.color,
+        count: state.tramitacoes.filter(t => t.stageId === s.id).length
+      }));
+      const sum = stageData.reduce((a, b) => a + b.count, 0) || 1;
+      const r = 56, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const segments = stageData.map(d => {
+        const dash = (d.count / sum) * circ;
+        const seg = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${d.color}" stroke-width="22" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}"><title>${escapeHTML(d.label)}: ${d.count}</title></circle>`;
+        offset += dash;
+        return seg;
+      }).join('');
+
+      document.getElementById('stageChartWrap').innerHTML = `
+        <svg width="150" height="150" viewBox="0 0 150 150" style="transform:rotate(-90deg); flex-shrink:0;">
+          <circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--bg-subtle)" stroke-width="22"/>
+          ${segments}
+        </svg>
+        <div class="chart-legend">
+          ${stageData.map(d => `
+            <div class="legend-item">
+              <div class="legend-left"><span class="color-dot" style="background:${d.color}"></span><span>${escapeHTML(d.label)}</span></div>
+              <strong>${d.count}</strong>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      // Gráfico de Barras Horizontais (Serviços)
+      const srvData = state.services.map(s => ({
+        label: s.name,
+        color: s.color,
+        count: state.tramitacoes.filter(t => t.serviceId === s.id).length
+      })).sort((a, b) => b.count - a.count);
+      const maxSrv = Math.max(1, ...srvData.map(d => d.count));
+      document.getElementById('serviceChartWrap').innerHTML = srvData.map(d => `
+        <div style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.81rem; margin-bottom:4px;">
+            <span>${escapeHTML(d.label)}</span><strong>${d.count}</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${Math.round((d.count / maxSrv) * 100)}%; background:${d.color};"></div>
+          </div>
+        </div>
+      `).join('') || '<p style="color:var(--text-muted); font-size:0.83rem;">Cadastre serviços na guia Estruturas.</p>';
+    }
+
+    /* ------------------------------------------------------------------------
+       10. TABELA DE TRAMITAÇÕES, CRUD & DRAWER DE AUDITORIA
+       ------------------------------------------------------------------------ */
+    function populateFilterSelects() {
+      const fill = (id, label, list, textFn) => {
+        const sel = document.getElementById(id);
+        const prev = sel.value;
+        sel.innerHTML = `<option value="">${label}</option>` + list.map(i => `<option value="${i.id}">${escapeHTML(textFn(i))}</option>`).join('');
+        sel.value = prev;
+      };
+      fill('filterStage', 'Todas as Etapas', [...state.stages].sort((a, b) => a.order - b.order), s => s.name);
+      fill('filterService', 'Todos os Serviços', state.services, s => s.name);
+      fill('filterAssignee', 'Todos os Responsáveis', state.users, u => u.name);
+      fill('filterPriority', 'Todas as Prioridades', state.priorities, p => p.name);
+    }
+
+    function renderTramitacoesTable() {
+      const q = (document.getElementById('filterSearch').value || '').toLowerCase();
+      const stgF = document.getElementById('filterStage').value;
+      const srvF = document.getElementById('filterService').value;
+      const usrF = document.getElementById('filterAssignee').value;
+      const priF = document.getElementById('filterPriority').value;
+
+      const list = state.tramitacoes.filter(t => {
+        if (stgF && t.stageId !== stgF) return false;
+        if (srvF && t.serviceId !== srvF) return false;
+        if (usrF && t.assigneeId !== usrF) return false;
+        if (priF && t.priorityId !== priF) return false;
+        if (q && !(`${t.id} ${t.subject} ${t.requester}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('tramitacoesTableBody');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:26px; color:var(--text-muted);">Nenhuma tramitação encontrada para os filtros aplicados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(t => {
+        const stg = getStage(t.stageId);
+        const srv = getService(t.serviceId);
+        const pri = getPriority(t.priorityId);
+        const usr = getUser(t.assigneeId);
+        const sla = getSlaStatus(t);
+        return `
+          <tr>
+            <td style="font-family:var(--font-mono); font-weight:700; color:var(--brand-primary); white-space:nowrap;">${escapeHTML(t.id)}</td>
+            <td>
+              <strong style="display:block;">${escapeHTML(t.subject)}</strong>
+              <span style="font-size:0.75rem; color:var(--text-muted);">${escapeHTML(srv.name)} • Solicitante: ${escapeHTML(t.requester)}</span>
+            </td>
+            <td>${escapeHTML(usr.name)}</td>
+            <td><span class="badge badge-neutral"><span class="color-dot" style="background:${stg.color}"></span>${escapeHTML(stg.name)}</span></td>
+            <td><span class="badge badge-neutral"><span class="color-dot" style="background:${pri.color}"></span>${escapeHTML(pri.name)}</span></td>
+            <td>
+              <div style="font-size:0.78rem; margin-bottom:2px;">${formatDateBR(t.dueDate)}</div>
+              <span class="badge ${sla.badge}">${escapeHTML(sla.label)}</span>
+            </td>
+            <td class="no-print">
+              <div style="display:flex; gap:5px;">
+                <button class="btn btn-secondary btn-xs" onclick="openDrawer('${t.id}')">Detalhes</button>
+                <button class="btn btn-secondary btn-xs" onclick="openTramitacaoModal('${t.id}')">Editar</button>
+                <button class="btn btn-danger btn-xs" onclick="confirmDeleteTramitacao('${t.id}')">Excluir</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function populateTramitacaoFormSelects() {
+      const set = (id, list, fn) => {
+        document.getElementById(id).innerHTML = list.map(x => `<option value="${x.id}">${escapeHTML(fn(x))}</option>`).join('');
+      };
+      set('fService', state.services, s => s.name);
+      set('fPriority', state.priorities, p => `${p.name} (${p.slaDays}d)`);
+      set('fOrigin', state.sectors, s => `${s.acronym} — ${s.name}`);
+      set('fCurrentSector', state.sectors, s => `${s.acronym} — ${s.name}`);
+      set('fStage', [...state.stages].sort((a, b) => a.order - b.order), s => s.name);
+      set('fAssignee', state.users.filter(u => u.active), u => `${u.name} (${getSector(u.sectorId).acronym})`);
+    }
+
+    function applyPrioritySLA() {
+      const pri = getPriority(document.getElementById('fPriority').value);
+      document.getElementById('fDueDate').value = relativeDate(pri.slaDays || 5);
+    }
+
+    function openTramitacaoModal(id = null) {
+      document.getElementById('tramitacaoForm').reset();
+      populateTramitacaoFormSelects();
+      document.getElementById('editTramitacaoId').value = id || '';
+      if (id) {
+        const t = state.tramitacoes.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('tramitacaoModalTitle').textContent = `Editar Tramitação ${t.id}`;
+        document.getElementById('fSubject').value = t.subject;
+        document.getElementById('fService').value = t.serviceId;
+        document.getElementById('fPriority').value = t.priorityId;
+        document.getElementById('fRequester').value = t.requester;
+        document.getElementById('fAssignee').value = t.assigneeId;
+        document.getElementById('fOrigin').value = t.originId;
+        document.getElementById('fCurrentSector').value = t.currentSectorId;
+        document.getElementById('fStage').value = t.stageId;
+        document.getElementById('fDueDate').value = t.dueDate;
+      } else {
+        document.getElementById('tramitacaoModalTitle').textContent = 'Nova Tramitação';
+        document.getElementById('fRequester').value = session.user.name;
+        applyPrioritySLA();
+      }
+      document.getElementById('tramitacaoModalOverlay').classList.add('open');
+    }
+
+    async function handleSaveTramitacao(e) {
+      e.preventDefault();
+      const id = document.getElementById('editTramitacaoId').value;
+      const subject = document.getElementById('fSubject').value.trim();
+      const serviceId = document.getElementById('fService').value;
+      const priorityId = document.getElementById('fPriority').value;
+      const requester = document.getElementById('fRequester').value.trim();
+      const assigneeId = document.getElementById('fAssignee').value;
+      const originId = document.getElementById('fOrigin').value;
+      const currentSectorId = document.getElementById('fCurrentSector').value;
+      const stageId = document.getElementById('fStage').value;
+      const dueDate = document.getElementById('fDueDate').value;
+      const note = document.getElementById('fNote').value.trim();
+
+      let item;
+      if (id) {
+        item = state.tramitacoes.find(x => x.id === id);
+        const prevAssignee = item.assigneeId;
+        Object.assign(item, { subject, serviceId, priorityId, requester, assigneeId, originId, currentSectorId, stageId, dueDate });
+        if (getStage(stageId).isCompleted && !item.completedAt) item.completedAt = new Date().toISOString();
+        item.history.push({
+          date: new Date().toISOString(),
+          sectorId: currentSectorId,
+          stageId,
+          author: session.user.name,
+          note: note || 'Dados da tramitação atualizados pela gestão.'
+        });
+        if (assigneeId !== prevAssignee && assigneeId !== session.user.id) {
+          pushAlert({ userId: assigneeId, type: 'assigned', tramitacaoId: item.id, message: `Nova demanda atribuída a você: ${item.id} — ${subject}` });
+        }
+      } else {
+        const seq = String(state.tramitacoes.length + 1).padStart(4, '0');
+        const proto = `SGI-${new Date().getFullYear()}-${seq}`;
+        item = {
+          id: proto,
+          subject,
+          serviceId,
+          priorityId,
+          requester,
+          assigneeId,
+          originId,
+          currentSectorId,
+          stageId,
+          createdAt: relativeDate(0),
+          dueDate,
+          completedAt: getStage(stageId).isCompleted ? new Date().toISOString() : null,
+          history: [{
+            date: new Date().toISOString(),
+            sectorId: currentSectorId,
+            stageId,
+            author: session.user.name,
+            note: note || 'Tramitação aberta e distribuída.'
+          }]
+        };
+        state.tramitacoes.unshift(item);
+        if (assigneeId !== session.user.id) {
+          pushAlert({ userId: assigneeId, type: 'assigned', tramitacaoId: item.id, message: `Nova demanda atribuída a você: ${item.id} — ${subject}` });
+        }
+      }
+
+      await ApiService.request('save_tramitacao', { tramitacao: item });
+      closeModal('tramitacaoModalOverlay');
+      renderAll();
+      showToast(`Tramitação ${item.id} salva com sucesso.`);
+    }
+
+    function confirmDeleteTramitacao(id) {
+      openConfirmModal('Excluir Tramitação', `Deseja realmente excluir permanentemente a tramitação ${id}?`, async () => {
+        state.tramitacoes = state.tramitacoes.filter(t => t.id !== id);
+        if (activeDrawerId === id) closeDrawer();
+        await ApiService.request('delete_tramitacao', { id });
+        renderAll();
+        showToast(`Tramitação ${id} excluída.`, 'warning');
+      });
+    }
+
+    function openDrawer(id, silent = false) {
+      const item = state.tramitacoes.find(t => t.id === id);
+      if (!item) return;
+      activeDrawerId = id;
+      document.getElementById('drawerProtocol').textContent = item.id;
+      document.getElementById('drawerSubject').textContent = item.subject;
+
+      const stg = getStage(item.stageId);
+      const srv = getService(item.serviceId);
+      const pri = getPriority(item.priorityId);
+      const usr = getUser(item.assigneeId);
+      const sla = getSlaStatus(item);
+
+      document.getElementById('drawerMeta').innerHTML = `
+        <span class="badge badge-neutral"><span class="color-dot" style="background:${stg.color}"></span>${escapeHTML(stg.name)}</span>
+        <span class="badge badge-neutral">${escapeHTML(srv.name)}</span>
+        <span class="badge badge-neutral">Responsável: ${escapeHTML(usr.name)}</span>
+        <span class="badge ${sla.badge}">Prazo: ${formatDateBR(item.dueDate)} (${escapeHTML(sla.label)})</span>
+        <span class="badge badge-neutral"><span class="color-dot" style="background:${pri.color}"></span>${escapeHTML(pri.name)}</span>
+      `;
+
+      const dispatchForm = document.getElementById('adminDispatchForm');
+      dispatchForm.classList.toggle('hidden', !isEffectiveAdmin());
+      if (isEffectiveAdmin()) {
+        document.getElementById('dispatchSector').innerHTML = state.sectors.map(s => `<option value="${s.id}">${escapeHTML(s.acronym)} — ${escapeHTML(s.name)}</option>`).join('');
+        document.getElementById('dispatchStage').innerHTML = [...state.stages].sort((a, b) => a.order - b.order).map(s => `<option value="${s.id}">${escapeHTML(s.name)}</option>`).join('');
+        document.getElementById('dispatchAssignee').innerHTML = state.users.filter(u => u.active).map(u => `<option value="${u.id}">${escapeHTML(u.name)}</option>`).join('');
+        document.getElementById('dispatchSector').value = item.currentSectorId;
+        document.getElementById('dispatchStage').value = item.stageId;
+        document.getElementById('dispatchAssignee').value = item.assigneeId;
+        if (!silent) document.getElementById('dispatchNote').value = '';
+      }
+
+      document.getElementById('drawerTimeline').innerHTML = [...item.history].reverse().map(h => `
+        <div class="timeline-item">
+          <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+            <strong>${escapeHTML(h.author)}</strong>
+            <span style="font-size:0.72rem; color:var(--text-muted);">${formatDateTimeBR(h.date)}</span>
+          </div>
+          <div style="font-size:0.74rem; color:var(--brand-primary); margin-bottom:4px;">
+            ${escapeHTML(getStage(h.stageId).name)} • ${escapeHTML(getSector(h.sectorId).acronym)}
+          </div>
+          <div>${escapeHTML(h.note)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('detailDrawer').classList.add('open');
+    }
+
+    function closeDrawer() {
+      activeDrawerId = null;
+      document.getElementById('detailDrawer').classList.remove('open');
+    }
+
+    async function handleAdminDispatch(e) {
+      e.preventDefault();
+      const item = state.tramitacoes.find(t => t.id === activeDrawerId);
+      if (!item) return;
+      const prevAssignee = item.assigneeId;
+      item.stageId = document.getElementById('dispatchStage').value;
+      item.currentSectorId = document.getElementById('dispatchSector').value;
+      item.assigneeId = document.getElementById('dispatchAssignee').value;
+      const note = document.getElementById('dispatchNote').value.trim();
+
+      if (getStage(item.stageId).isCompleted) item.completedAt = new Date().toISOString();
+      item.history.push({
+        date: new Date().toISOString(),
+        sectorId: item.currentSectorId,
+        stageId: item.stageId,
+        author: session.user.name,
+        note
+      });
+
+      if (item.assigneeId !== prevAssignee && item.assigneeId !== session.user.id) {
+        pushAlert({ userId: item.assigneeId, type: 'assigned', tramitacaoId: item.id, message: `Demanda ${item.id} encaminhada para você por ${session.user.name}.` });
+      }
+
+      await ApiService.request('save_tramitacao', { tramitacao: item });
+      renderAll();
+      showToast('Despacho registrado na linha do tempo.');
+    }
+
+    /* ------------------------------------------------------------------------
+       11. QUADRO KANBAN DINÂMICO (DRAG & DROP)
+       ------------------------------------------------------------------------ */
+    function renderKanban() {
+      const stages = [...state.stages].sort((a, b) => a.order - b.order);
+      const board = document.getElementById('kanbanBoard');
+      board.innerHTML = stages.map(stg => {
+        const cards = state.tramitacoes.filter(t => t.stageId === stg.id);
+        return `
+          <div class="kanban-col" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleKanbanDrop(event, '${stg.id}')">
+            <div class="kanban-col-header" style="border-bottom-color:${stg.color};">
+              <div style="display:flex; align-items:center; gap:7px; font-weight:700; font-size:0.86rem;">
+                <span class="color-dot" style="background:${stg.color}"></span>
+                <span>${escapeHTML(stg.name)}</span>
+              </div>
+              <span class="nav-badge">${cards.length}</span>
+            </div>
+            ${cards.map(t => {
+              const sla = getSlaStatus(t);
+              return `
+                <div class="kanban-card" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', '${t.id}')" onclick="openDrawer('${t.id}')">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-family:var(--font-mono); font-size:0.73rem; font-weight:700; color:var(--brand-primary);">${escapeHTML(t.id)}</span>
+                    <span class="badge ${sla.badge}">${escapeHTML(sla.label)}</span>
+                  </div>
+                  <div style="font-weight:600; font-size:0.85rem;">${escapeHTML(t.subject)}</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted); display:flex; justify-content:space-between;">
+                    <span>${escapeHTML(getUser(t.assigneeId).name)}</span>
+                    <span>${formatDateBR(t.dueDate)}</span>
+                  </div>
+                </div>
+              `;
+            }).join('') || '<div style="font-size:0.78rem; color:var(--text-muted); text-align:center; padding:18px 8px;">Solte cartões aqui</div>'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handleKanbanDrop(e, newStageId) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const id = e.dataTransfer.getData('text/plain');
+      const t = state.tramitacoes.find(x => x.id === id);
+      if (!t || t.stageId === newStageId) return;
+      t.stageId = newStageId;
+      if (getStage(newStageId).isCompleted) t.completedAt = new Date().toISOString();
+      t.history.push({
+        date: new Date().toISOString(),
+        sectorId: t.currentSectorId,
+        stageId: newStageId,
+        author: session.user.name,
+        note: `Movido no Kanban para "${getStage(newStageId).name}".`
+      });
+      await ApiService.request('save_tramitacao', { tramitacao: t });
+      renderAll();
+      showToast(`${t.id} movido para ${getStage(newStageId).name}.`);
+    }
+
+    /* ------------------------------------------------------------------------
+       12. USUÁRIOS & PERMISSÕES (GUIA DEDICADA)
+       ------------------------------------------------------------------------ */
+    function renderUsersTable() {
+      document.getElementById('usersTableBody').innerHTML = state.users.map(u => `
+        <tr>
+          <td>
+            <strong style="display:block;">${escapeHTML(u.name)}${u.id === session.user.id ? ' <span style="font-size:0.7rem; color:var(--brand-primary);">(Você)</span>' : ''}</strong>
+            <span style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono);">@${escapeHTML(u.username || u.email)}</span>
+          </td>
+          <td>${escapeHTML(u.email || '—')}</td>
+          <td><span class="badge ${u.role === 'ADMIN' ? 'badge-amber' : 'badge-sky'}">${u.role === 'ADMIN' ? 'Administrador' : 'Usuário Padrão'}</span></td>
+          <td>${escapeHTML(getSector(u.sectorId).acronym)} — ${escapeHTML(getSector(u.sectorId).name)}</td>
+          <td><span class="badge ${u.active ? 'badge-emerald' : 'badge-rose'}">${u.active ? 'Ativo' : 'Inativo'}</span></td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-secondary btn-xs" onclick="openUserModal('${u.id}')">Editar</button>
+              <button class="btn ${u.active ? 'btn-danger' : 'btn-primary'} btn-xs" onclick="toggleUserActive('${u.id}')">${u.active ? 'Inativar' : 'Ativar'}</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openUserModal(userId = null) {
+      document.getElementById('userForm').reset();
+      document.getElementById('editUserId').value = userId || '';
+      document.getElementById('uSector').innerHTML = state.sectors.map(s => `<option value="${s.id}">${escapeHTML(s.acronym)} — ${escapeHTML(s.name)}</option>`).join('');
+      if (userId) {
+        const u = state.users.find(x => x.id === userId);
+        if (!u) return;
+        document.getElementById('userModalTitle').textContent = u.id === session.user.id ? 'Editar Minha Conta' : 'Editar Usuário';
+        document.getElementById('uName').value = u.name;
+        document.getElementById('uLogin').value = u.username || '';
+        document.getElementById('uEmail').value = u.email || '';
+        document.getElementById('uRole').value = u.role;
+        document.getElementById('uSector').value = u.sectorId;
+        document.getElementById('uActive').checked = !!u.active;
+        document.getElementById('uPassword').required = false;
+      } else {
+        document.getElementById('userModalTitle').textContent = 'Novo Usuário';
+        document.getElementById('uActive').checked = true;
+        document.getElementById('uPassword').required = true;
+      }
+      document.getElementById('userModalOverlay').classList.add('open');
+    }
+
+    async function handleSaveUser(e) {
+      e.preventDefault();
+      const id = document.getElementById('editUserId').value;
+      const name = document.getElementById('uName').value.trim();
+      const username = document.getElementById('uLogin').value.trim();
+      const email = document.getElementById('uEmail').value.trim().toLowerCase();
+      const role = document.getElementById('uRole').value;
+      const sectorId = document.getElementById('uSector').value;
+      const active = document.getElementById('uActive').checked;
+      const rawPass = document.getElementById('uPassword').value;
+
+      const dup = state.users.find(u => u.id !== id && (u.username || '').toLowerCase() === username.toLowerCase());
+      if (dup) { showToast('Já existe uma conta com este login.', 'error'); return; }
+
+      if (id) {
+        const current = state.users.find(u => u.id === id);
+        const otherActiveAdmins = state.users.filter(u => u.id !== id && u.active && u.role === 'ADMIN');
+        if (current.role === 'ADMIN' && (!active || role !== 'ADMIN') && otherActiveAdmins.length === 0) {
+          showToast('Ação bloqueada: o sistema precisa manter ao menos um Administrador ativo.', 'error');
+          return;
+        }
+      }
+
+      const passwordHash = rawPass ? await sha256(rawPass) : null;
+      const defaultHash = await sha256('12345678');
+
+      let user;
+      if (id) {
+        user = state.users.find(u => u.id === id);
+        Object.assign(user, { name, username, email, role, sectorId, active });
+        if (passwordHash) {
+          user.passwordHash = passwordHash;
+          user.isDefaultPass = (passwordHash === defaultHash);
+        }
+        if (user.id === session.user.id) session.user = { ...user };
+      } else {
+        user = {
+          id: uid('usr'),
+          name,
+          username,
+          email,
+          role,
+          sectorId,
+          active,
+          passwordHash,
+          isDefaultPass: (passwordHash === defaultHash)
+        };
+        state.users.push(user);
+      }
+
+      await ApiService.request('save_user', { user });
+      closeModal('userModalOverlay');
+      applyRoleUI();
+      renderAll();
+      showToast(`Conta de ${name} salva com sucesso.`);
+    }
+
+    async function toggleUserActive(userId) {
+      const user = state.users.find(u => u.id === userId);
+      if (!user) return;
+      if (user.active && user.role === 'ADMIN') {
+        const otherActiveAdmins = state.users.filter(u => u.id !== userId && u.active && u.role === 'ADMIN');
+        if (otherActiveAdmins.length === 0) {
+          showToast('Não é possível inativar o último Administrador ativo.', 'error');
+          return;
+        }
+      }
+      user.active = !user.active;
+      await ApiService.request('save_user', { user });
+      renderAll();
+      showToast(`Conta de ${user.name} ${user.active ? 'ativada' : 'inativada'}.`, user.active ? 'success' : 'warning');
+    }
+
+    /* ------------------------------------------------------------------------
+       13. ESTRUTURAS & CATEGORIAS (100% EDITÁVEL, SEM CATEGORIAS FIXAS)
+       ------------------------------------------------------------------------ */
+    function switchConfigSubtab(subtab) {
+      document.querySelectorAll('.subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.subtab === subtab));
+      document.querySelectorAll('.config-subtab').forEach(p => p.classList.toggle('hidden', p.id !== `subtab-${subtab}`));
+    }
+
+    async function saveIdentityConfig() {
+      state.identity.appTitle = document.getElementById('cfgAppTitle').value.trim() || 'SGI Biblioteca';
+      state.identity.sectorName = document.getElementById('cfgSectorName').value.trim() || 'Setor de Gestão da Informação';
+      state.identity.sessionTimeoutMin = Math.max(5, parseInt(document.getElementById('cfgTimeout').value, 10) || 30);
+      await ApiService.request('save_config', { identity: state.identity });
+      renderAll();
+      showToast('Identidade do painel atualizada!');
+    }
+
+    function renderConfigLists() {
+      document.getElementById('configStagesList').innerHTML = [...state.stages].sort((a, b) => a.order - b.order).map(s => `
+        <div class="struct-item">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="color-dot" style="background:${s.color}"></span>
+            <strong>${s.order}. ${escapeHTML(s.name)}</strong>
+            ${s.isAwaitingValidation ? '<span class="badge badge-amber">Validação</span>' : ''}
+            ${s.isCompleted ? '<span class="badge badge-emerald">Conclusão</span>' : ''}
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-secondary btn-xs" onclick="openStructModal('stage', '${s.id}')">Editar</button>
+            <button class="btn btn-danger btn-xs" onclick="deleteStruct('stage', '${s.id}')">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('configServicesList').innerHTML = state.services.map(s => `
+        <div class="struct-item">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="color-dot" style="background:${s.color}"></span>
+            <strong>${escapeHTML(s.name)}</strong>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-secondary btn-xs" onclick="openStructModal('service', '${s.id}')">Editar</button>
+            <button class="btn btn-danger btn-xs" onclick="deleteStruct('service', '${s.id}')">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('configSectorsList').innerHTML = state.sectors.map(s => `
+        <div class="struct-item">
+          <div><strong>${escapeHTML(s.acronym)}</strong> — ${escapeHTML(s.name)}</div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-secondary btn-xs" onclick="openStructModal('sector', '${s.id}')">Editar</button>
+            <button class="btn btn-danger btn-xs" onclick="deleteStruct('sector', '${s.id}')">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('configPrioritiesList').innerHTML = state.priorities.map(p => `
+        <div class="struct-item">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="color-dot" style="background:${p.color}"></span>
+            <strong>${escapeHTML(p.name)}</strong>
+            <span class="badge badge-neutral">SLA: ${p.slaDays}d</span>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-secondary btn-xs" onclick="openStructModal('priority', '${p.id}')">Editar</button>
+            <button class="btn btn-danger btn-xs" onclick="deleteStruct('priority', '${p.id}')">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openStructModal(type, id = null) {
+      document.getElementById('structForm').reset();
+      document.getElementById('structType').value = type;
+      document.getElementById('structId').value = id || '';
+
+      document.getElementById('sColorWrap').classList.toggle('hidden', type === 'sector');
+      document.getElementById('sAcronymWrap').classList.toggle('hidden', type !== 'sector');
+      document.getElementById('sAcronym').required = (type === 'sector');
+      document.getElementById('sSlaWrap').classList.toggle('hidden', type !== 'priority');
+      document.getElementById('sSlaDays').required = (type === 'priority');
+      document.getElementById('sStageExtra').classList.toggle('hidden', type !== 'stage');
+
+      const titles = { stage: 'Etapa / Status', service: 'Tipo de Serviço', sector: 'Setor / Unidade', priority: 'Prioridade & SLA' };
+      document.getElementById('structModalTitle').textContent = (id ? 'Editar ' : 'Novo(a) ') + titles[type];
+
+      if (id) {
+        const list = getStructList(type);
+        const item = list.find(x => x.id === id);
+        if (item) {
+          document.getElementById('sName').value = item.name;
+          if (item.color) document.getElementById('sColor').value = item.color;
+          if (type === 'sector') document.getElementById('sAcronym').value = item.acronym;
+          if (type === 'priority') document.getElementById('sSlaDays').value = item.slaDays;
+          if (type === 'stage') {
+            document.getElementById('sOrder').value = item.order;
+            document.getElementById('sIsAwaiting').checked = !!item.isAwaitingValidation;
+            document.getElementById('sIsCompleted').checked = !!item.isCompleted;
+          }
+        }
+      } else if (type === 'stage') {
+        document.getElementById('sOrder').value = state.stages.length + 1;
+      }
+      document.getElementById('structModalOverlay').classList.add('open');
+    }
+
+    function getStructList(type) {
+      return { stage: state.stages, service: state.services, sector: state.sectors, priority: state.priorities }[type];
+    }
+
+    async function handleSaveStruct(e) {
+      e.preventDefault();
+      const type = document.getElementById('structType').value;
+      const id = document.getElementById('structId').value;
+      const name = document.getElementById('sName').value.trim();
+      const color = document.getElementById('sColor').value;
+      const list = getStructList(type);
+
+      const obj = id ? list.find(x => x.id === id) : { id: uid(type.slice(0, 3)) };
+      obj.name = name;
+      if (type !== 'sector') obj.color = color;
+      if (type === 'sector') obj.acronym = document.getElementById('sAcronym').value.trim().toUpperCase();
+      if (type === 'priority') obj.slaDays = Math.max(1, parseInt(document.getElementById('sSlaDays').value, 10) || 5);
+      if (type === 'stage') {
+        obj.order = Math.max(1, parseInt(document.getElementById('sOrder').value, 10) || 1);
+        obj.isAwaitingValidation = document.getElementById('sIsAwaiting').checked;
+        obj.isCompleted = document.getElementById('sIsCompleted').checked;
+      }
+
+      if (!id) list.push(obj);
+      await ApiService.request('save_config', { stages: state.stages, services: state.services, sectors: state.sectors, priorities: state.priorities });
+      closeModal('structModalOverlay');
+      renderAll();
+      if (document.getElementById('tramitacaoModalOverlay').classList.contains('open')) populateTramitacaoFormSelects();
+      showToast('Estrutura atualizada com sucesso!');
+    }
+
+    function deleteStruct(type, id) {
+      const list = getStructList(type);
+      if (list.length <= 1) {
+        showToast('É necessário manter ao menos 1 item cadastrado nesta categoria.', 'error');
+        return;
+      }
+      const item = list.find(x => x.id === id);
+      openConfirmModal('Excluir Estrutura', `Excluir "${item.name}"? Registros que utilizam este item serão reatribuídos automaticamente para manter a integridade.`, async () => {
+        const remaining = list.filter(x => x.id !== id);
+        const fallbackId = remaining[0].id;
+        if (type === 'stage') {
+          state.stages = remaining;
+          state.tramitacoes.forEach(t => { if (t.stageId === id) t.stageId = fallbackId; });
+        } else if (type === 'service') {
+          state.services = remaining;
+          state.tramitacoes.forEach(t => { if (t.serviceId === id) t.serviceId = fallbackId; });
+        } else if (type === 'sector') {
+          state.sectors = remaining;
+          state.tramitacoes.forEach(t => {
+            if (t.originId === id) t.originId = fallbackId;
+            if (t.currentSectorId === id) t.currentSectorId = fallbackId;
+          });
+          state.users.forEach(u => { if (u.sectorId === id) u.sectorId = fallbackId; });
+        } else if (type === 'priority') {
+          state.priorities = remaining;
+          state.tramitacoes.forEach(t => { if (t.priorityId === id) t.priorityId = fallbackId; });
+        }
+        await ApiService.request('save_config', { stages: state.stages, services: state.services, sectors: state.sectors, priorities: state.priorities });
+        renderAll();
+        showToast('Item removido com reatribuição segura.', 'warning');
+      });
+    }
+
+    /* ------------------------------------------------------------------------
+       14. EXPORTAÇÃO (CSV / JSON) & RESET
+       ------------------------------------------------------------------------ */
+    function exportCSV() {
+      const headers = ['Protocolo', 'Assunto', 'Serviço', 'Solicitante', 'Responsável', 'Origem', 'Setor Atual', 'Etapa', 'Prioridade', 'Criado Em', 'Prazo SLA'];
+      const rows = state.tramitacoes.map(t => [
+        t.id, t.subject, getService(t.serviceId).name, t.requester,
+        getUser(t.assigneeId).name, getSector(t.originId).acronym, getSector(t.currentSectorId).acronym,
+        getStage(t.stageId).name, getPriority(t.priorityId).name, formatDateBR(t.createdAt), formatDateBR(t.dueDate)
+      ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
+      const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      downloadBlob(csv, 'text/csv;charset=utf-8;', `sgi_tramitacoes_${relativeDate(0)}.csv`);
+      showToast('Planilha CSV exportada!');
+    }
+
+    function exportJSON() {
+      downloadBlob(JSON.stringify(state, null, 2), 'application/json', `sgi_backup_${relativeDate(0)}.json`);
+      showToast('Backup JSON baixado com sucesso!');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.stages || !parsed.users || !parsed.tramitacoes) throw new Error('Arquivo JSON incompatível.');
+          state = parsed;
+          await ApiService.request('save_config', { fullRestore: true });
+          renderAll();
+          showToast('Backup restaurado com sucesso!');
+        } catch (err) {
+          showToast('Falha ao importar JSON: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function confirmClearTramitacoes() {
+      openConfirmModal('Limpar Tramitações', 'Deseja remover todas as tramitações mantendo suas estruturas e usuários?', async () => {
+        state.tramitacoes = [];
+        state.alerts = [];
+        await ApiService.request('save_config', {});
+        renderAll();
+        showToast('Tramitações limpas. Pronto para começar do zero!', 'warning');
+      });
+    }
+
+    function confirmResetSeed() {
+      openConfirmModal('Restaurar Padrão Inicial', 'Isso restaurará o estado inicial limpo (conta Michel / 12345678 e exemplo padrão). Continuar?', async () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = null;
+        await loadLocalState();
+        renderAll();
+        showToast('Estado inicial restaurado.');
+      });
+    }
+
+    function downloadBlob(content, mime, filename) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    /* ------------------------------------------------------------------------
+       15. INICIALIZAÇÃO
+       ------------------------------------------------------------------------ */
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('alertsPopover');
+      const bell = document.getElementById('bellBtn');
+      if (!pop.classList.contains('hidden') && !pop.contains(e.target) && !bell.contains(e.target)) {
+        pop.classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.documentElement.setAttribute('data-theme', localStorage.getItem(THEME_KEY) || 'light');
+      await loadLocalState();
+      updateLoginModeUI();
+    });
+  </script>
+</body>
+</html>
